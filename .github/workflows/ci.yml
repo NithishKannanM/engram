@@ -1,0 +1,45 @@
+# Runs the test suite on every push and pull request, against a real
+# Postgres + pgvector (the same image as compose.yaml) so the repository,
+# schema and worker contract tests run instead of skipping. No Ollama needed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: local_infra
+          POSTGRES_PASSWORD: local_infra
+          POSTGRES_DB: local_infra
+          POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U local_infra -d local_infra"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install uv
+      - run: uv sync --locked
+      - run: uv run --locked python -m local_infra.backends.pg.migrate
+      - run: uv run --locked pytest
