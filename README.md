@@ -1,6 +1,6 @@
 # Engram
 
-[![CI](https://github.com/NithishKannanM/engram/actions/workflows/ci.yml/badge.svg)](https://github.com/NithishKannanM/engram/actions/workflows/ci.yml)
+[![CI](https://github.com/NithishKannanM/engram/workflows/CI/badge.svg)](https://github.com/NithishKannanM/engram/actions/workflows/ci.yml)
 
 **A local-first, hybrid graph + vector memory service that persists and evolves across sessions.**
 
